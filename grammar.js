@@ -11,7 +11,7 @@
 // @ts-check
 
 const haskell = require('tree-sitter-haskell/grammar')
-const { sep1, semi, semi_opt, layout, layout_sort_single } = require('tree-sitter-haskell/grammar/util.js')
+const { sep1, semi, semi_opt, braces, layout, layout_sort_single } = require('tree-sitter-haskell/grammar/util.js')
 
 // The first rule is the root, so rename Haskell's root rule to `daml`.
 const { haskell: root, ...rules } = haskell.grammar.rules
@@ -22,14 +22,25 @@ const base = { grammar: { ...haskell.grammar, rules: { daml: root, ...rules } } 
  */
 const with_layout = ($, rule) => seq(
   'with',
-  choice($._cmd_layout_start_with, alias($._cmd_layout_start_explicit, '{')),
+  // The layout is absent for an empty `with`, see `start_layout` in `src/scanner.c`.
   optional(seq(
-    semi_opt($),
-    sep1(choice(',', semi($)), rule),
-    optional(choice(',', semi($))),
+    choice($._cmd_layout_start_with, alias($._cmd_layout_start_explicit, '{')),
+    optional(seq(
+      semi_opt($),
+      sep1(choice(',', semi($)), rule),
+      optional(choice(',', semi($))),
+    )),
+    $._layout_end,
   )),
-  $._layout_end,
 )
+
+/**
+ * Record braces: Daml accepts `;` as well as `,` between items.
+ */
+const record_braces = ($, rule) => braces($, optional(seq(
+  sep1(choice(',', ';'), rule),
+  optional(choice(',', ';')),
+)))
 
 const parties = $ => seq(sep1(',', field('party', $._exp)), optional(','))
 
@@ -54,15 +65,26 @@ module.exports = grammar(base, {
 
     _with_fields: $ => with_layout($, field('field', $.field)),
 
-    _record_fields: ($, original) => choice(original, $._with_fields),
-
-    _exp_record: ($, original) => choice(
-      original,
-      prec('record', seq(
-        field('expression', $.expression),
-        with_layout($, field('field', $.field_update)),
-      )),
+    _record_fields: $ => choice(
+      record_braces($, field('field', $.field)),
+      $._with_fields,
     ),
+
+    _exp_record: $ => prec('record', seq(
+      field('expression', $.expression),
+      choice(
+        record_braces($, field('field', $.field_update)),
+        with_layout($, field('field', $.field_update)),
+      ),
+    )),
+
+    _pat_record: $ => prec('record', seq(
+      field('constructor', $.pattern),
+      choice(
+        record_braces($, field('field', $.field_pattern)),
+        with_layout($, field('field', $.field_pattern)),
+      ),
+    )),
 
     // ------------------------------------------------------------------------
     // declarations

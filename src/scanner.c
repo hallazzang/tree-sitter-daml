@@ -4,6 +4,7 @@
  * - Entry points renamed to tree_sitter_daml_*.
  * - Colons are swapped: a lone `:` is reserved (type annotation) and `::` is a constructor operator (cons).
  * - New layout sort `WithLayout` (started by `_cmd_layout_start_with`) for `with` blocks, which `=` and `,` don't end.
+ * - A `with` layout isn't started if the next token is `controller` (empty `with` in a choice).
  */
 
 /**
@@ -1822,6 +1823,8 @@ static Symbol start_layout(Env *env, const StartLayout start, uint32_t indent, c
   if (in_module_header(env)) pop(env);
   else if (start.sort == Braces) MARK("start_layout brace");
   else if (!indent_can_start_layout(env, start.sort, indent)) return FAIL;
+  // Daml: an empty `with` followed by `controller` (GHC closes that layout on the parse error).
+  else if (start.sort == WithLayout && token(env, "controller")) return FAIL;
   push_context(env, start.sort, indent);
   return finish(start.sym, desc);
 }
