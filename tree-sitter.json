@@ -11,7 +11,9 @@
       ],
       "injection-regex": "^daml$",
       "class-name": "TreeSitterDaml",
-      "highlights": "queries/highlights.scm"
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
+      "locals": "queries/locals.scm"
     }
   ],
   "metadata": {
