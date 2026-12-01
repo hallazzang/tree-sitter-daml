@@ -3,6 +3,7 @@
  * Daml changes (search for "Daml:"):
  * - Entry points renamed to tree_sitter_daml_*.
  * - Colons are swapped: a lone `:` is reserved (type annotation) and `::` is a constructor operator (cons).
+ * - New layout sort `WithLayout` (started by `_cmd_layout_start_with`) for `with` blocks, which `=` and `,` don't end.
  */
 
 /**
@@ -128,6 +129,7 @@ typedef enum {
   START_IF,
   START_LET,
   START_QUOTE,
+  START_WITH, // Daml
   START_EXPLICIT,
   END,
   END_EXPLICIT,
@@ -182,6 +184,7 @@ static const char *sym_names[] = {
   "start_if",
   "start_let",
   "start_quote",
+  "start_with",
   "start_explicit",
   "end",
   "end_explicit",
@@ -275,6 +278,7 @@ typedef enum {
   CaseLayout,
   LetLayout,
   QuoteLayout,
+  WithLayout, // Daml: `with` blocks (must precede MultiWayIfLayout to get layout semicolons)
   MultiWayIfLayout,
   Braces,
   TExp,
@@ -290,6 +294,7 @@ static char const *context_names[] = {
   "case",
   "let",
   "multi_way_if",
+  "with",
   "quote",
   "braces",
   "texp",
@@ -1743,6 +1748,8 @@ static ContextSort layout_sort(Symbol s) {
       return LetLayout;
     case START_QUOTE:
       return QuoteLayout;
+    case START_WITH:
+      return WithLayout;
     default:
       return DeclLayout;
   }
@@ -1981,7 +1988,8 @@ static Symbol end_layout_in(Env *env) {
  * For GADT constructor layouts.
  */
 static Symbol end_layout_deriving(Env *env) {
-  if (valid(env, END) && !valid(env, DERIVING) && !top_layout(env) && current_context(env) == DeclLayout)
+  if (valid(env, END) && !valid(env, DERIVING) && !top_layout(env) &&
+      (current_context(env) == DeclLayout || current_context(env) == WithLayout))
     return end_layout(env, "deriving");
   return FAIL;
 }
@@ -2023,6 +2031,8 @@ static bool layouts_in_texp(Env *env) {
  * Here the let layout must be ended by parse error, so we start a tuple expression at the bar and end it at the arrow.
  */
 static Symbol token_end_layout_texp(Env *env) {
+  // Daml: `=` and `,` occur inside `with` blocks, so they must not end them.
+  if (current_context(env) == WithLayout && (peek0(env) == '=' || peek0(env) == ',')) return FAIL;
   return (valid(env, END) && layouts_in_texp(env)) ? end_layout(env, "texp") : FAIL;
 }
 

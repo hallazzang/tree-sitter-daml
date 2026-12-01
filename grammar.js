@@ -22,7 +22,7 @@ const base = { grammar: { ...haskell.grammar, rules: { daml: root, ...rules } } 
  */
 const with_layout = ($, rule) => seq(
   'with',
-  choice($._cmd_layout_start, alias($._cmd_layout_start_explicit, '{')),
+  choice($._cmd_layout_start_with, alias($._cmd_layout_start_explicit, '{')),
   optional(seq(
     semi_opt($),
     sep1(choice(',', semi($)), rule),
@@ -37,6 +37,12 @@ const where_layout = ($, rule) => optional(seq($._where, optional(layout($, rule
 
 module.exports = grammar(base, {
   name: 'daml',
+
+  // Must mirror the `Symbol` enum in `src/scanner.c`.
+  externals: ($, original) => {
+    const i = original.findIndex(r => r.name === '_cmd_layout_start_quote')
+    return [...original.slice(0, i + 1), $._cmd_layout_start_with, ...original.slice(i + 1)]
+  },
 
   rules: {
     // Daml swaps the colons: `:` is a type annotation and `::` is cons.
