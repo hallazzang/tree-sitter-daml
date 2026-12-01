@@ -1,0 +1,100 @@
+================================================================================
+interface declaration
+================================================================================
+
+interface Asset requires Base where
+  viewtype AssetView
+  getOwner : Party
+  choice Give : ContractId Asset
+    with to : Party
+    controller getOwner this
+    do pure self
+
+--------------------------------------------------------------------------------
+
+(daml
+  (declarations
+    (interface
+      (name)
+      (requires
+        (name))
+      (viewtype
+        (name))
+      (signature
+        (variable)
+        (name))
+      (choice
+        (name)
+        (apply
+          (name)
+          (name))
+        (fields
+          (field
+            (field_name
+              (variable))
+            (name)))
+        (controller
+          (apply
+            (variable)
+            (variable)))
+        (do
+          (exp
+            (apply
+              (variable)
+              (variable))))))))
+
+================================================================================
+interface instance
+================================================================================
+
+template T with
+    p : Party
+  where
+    signatory p
+    interface instance Asset for T where
+      view = AssetView with owner = p
+      getOwner = p
+
+interface instance Asset for U where
+  view = AssetView p
+
+--------------------------------------------------------------------------------
+
+(daml
+  (declarations
+    (template
+      (name)
+      (fields
+        (field
+          (field_name
+            (variable))
+          (name)))
+      (signatory
+        (variable))
+      (interface_instance
+        (name)
+        (name)
+        (instance_declarations
+          (bind
+            (variable)
+            (match
+              (record
+                (constructor)
+                (field_update
+                  (field_name
+                    (variable))
+                  (variable)))))
+          (bind
+            (variable)
+            (match
+              (variable))))))
+    (interface_instance
+      (name)
+      (name)
+      (instance_declarations
+        (bind
+          (variable)
+          (match
+            (apply
+              (constructor)
+              (variable))))))))

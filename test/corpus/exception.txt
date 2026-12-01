@@ -1,0 +1,108 @@
+================================================================================
+exception
+================================================================================
+
+exception Boom
+  with
+    reason : Text
+  where
+    message "boom: " <> reason
+
+--------------------------------------------------------------------------------
+
+(daml
+  (declarations
+    (exception
+      (name)
+      (fields
+        (field
+          (field_name
+            (variable))
+          (name)))
+      (message
+        (infix
+          (literal
+            (string))
+          (operator)
+          (variable))))))
+
+================================================================================
+try catch
+================================================================================
+
+a = do
+  x <- try
+      pure 1
+    catch
+      (_ : ArithmeticError) -> pure 0
+  try do
+    pure ()
+  catch
+    Boom r -> pure ()
+
+b = try do f x; pure True catch Boom _ -> pure False
+
+--------------------------------------------------------------------------------
+
+(daml
+  (declarations
+    (bind
+      (variable)
+      (match
+        (do
+          (bind
+            (variable)
+            (try
+              (apply
+                (variable)
+                (literal
+                  (integer)))
+              (alternatives
+                (alternative
+                  (parens
+                    (signature
+                      (wildcard)
+                      (name)))
+                  (match
+                    (apply
+                      (variable)
+                      (literal
+                        (integer))))))))
+          (exp
+            (try
+              (do
+                (exp
+                  (apply
+                    (variable)
+                    (unit))))
+              (alternatives
+                (alternative
+                  (apply
+                    (constructor)
+                    (variable))
+                  (match
+                    (apply
+                      (variable)
+                      (unit))))))))))
+    (bind
+      (variable)
+      (match
+        (try
+          (do
+            (exp
+              (apply
+                (variable)
+                (variable)))
+            (exp
+              (apply
+                (variable)
+                (constructor))))
+          (alternatives
+            (alternative
+              (apply
+                (constructor)
+                (wildcard))
+              (match
+                (apply
+                  (variable)
+                  (constructor))))))))))
