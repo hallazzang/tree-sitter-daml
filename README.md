@@ -19,10 +19,14 @@ The reference for the syntax is Daml's GHC fork:
 ## Development
 
 ```sh
-npm install
+npm install                # also builds the Node binding
 npx tree-sitter generate
-npx tree-sitter test
+npx tree-sitter test       # corpus tests
+npm test                   # Node binding
+cargo test                 # Rust binding
 ```
+
+Bindings are provided for Node, Rust and Python.
 
 `src/scanner.c` is vendored from tree-sitter-haskell with Daml changes marked by `Daml:` comments.
 The list of external symbols in `grammar.js` must stay in sync with the `Symbol` enum in the scanner.

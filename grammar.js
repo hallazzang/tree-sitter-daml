@@ -10,8 +10,10 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
-const haskell = require('tree-sitter-haskell/grammar')
-const { sep1, semi, semi_opt, braces, layout, layout_sort_single } = require('tree-sitter-haskell/grammar/util.js')
+import haskell from 'tree-sitter-haskell/grammar.js'
+import util from 'tree-sitter-haskell/grammar/util.js'
+
+const { sep1, semi, semi_opt, braces, layout, layout_sort_single } = util
 
 // The first rule is the root, so rename Haskell's root rule to `daml`.
 const { haskell: root, ...rules } = haskell.grammar.rules
@@ -46,7 +48,7 @@ const parties = $ => seq(sep1(',', field('party', $._exp)), optional(','))
 
 const where_layout = ($, rule) => optional(seq($._where, optional(layout($, rule))))
 
-module.exports = grammar(base, {
+export default grammar(base, {
   name: 'daml',
 
   // Must mirror the `Symbol` enum in `src/scanner.c`.

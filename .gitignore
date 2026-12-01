@@ -1,6 +1,21 @@
+# Node
 node_modules/
 build/
+prebuilds/
+
+# Rust
+target/
+
+# Python
+.venv/
+dist/
+*.egg-info
+*.whl
+
+# Build artifacts
 *.so
 *.dylib
+*.dll
 *.wasm
 *.o
+*.obj
