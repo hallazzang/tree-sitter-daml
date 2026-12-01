@@ -210,24 +210,14 @@ module.exports = grammar(base, {
     // try/catch
     // ------------------------------------------------------------------------
 
+    // `catch` ends layouts like `else` does, see `src/scanner.c`.
     _exp_try: $ => seq(
       'try',
       field('body', $._exp),
       'catch',
-      field('alternatives', $.alternatives),
-    ),
-
-    // In a `do` block, `catch` may be on its own line, aligned with `try`.
-    _stmt_try: $ => seq(
-      'try',
-      field('body', $._exp),
-      semi($),
-      'catch',
-      field('alternatives', $.alternatives),
+      optional(field('alternatives', $.alternatives)),
     ),
 
     expression: ($, original) => choice(original, alias($._exp_try, $.try)),
-
-    statement: ($, original) => choice(original, alias($._stmt_try, $.try)),
   },
 })

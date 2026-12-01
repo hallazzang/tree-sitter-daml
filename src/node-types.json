@@ -640,10 +640,6 @@
       {
         "type": "rec",
         "named": true
-      },
-      {
-        "type": "try",
-        "named": true
       }
     ]
   },
@@ -5981,7 +5977,7 @@
     "fields": {
       "alternatives": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "alternatives",

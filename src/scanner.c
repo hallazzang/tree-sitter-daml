@@ -5,6 +5,7 @@
  * - Colons are swapped: a lone `:` is reserved (type annotation) and `::` is a constructor operator (cons).
  * - New layout sort `WithLayout` (started by `_cmd_layout_start_with`) for `with` blocks, which `=` and `,` don't end.
  * - A `with` layout isn't started if the next token is `controller` (empty `with` in a choice).
+ * - `catch` is handled like `else`: it ends layouts and suppresses layout semicolons.
  */
 
 /**
@@ -325,6 +326,7 @@ typedef enum {
   LIn,
   LThen,
   LElse,
+  LCatch, // Daml
   LDeriving,
   LModule,
   LUpper,
@@ -367,6 +369,7 @@ static const char *token_names[] = {
   "in",
   "then",
   "else",
+  "catch",
   "deriving",
   "module",
   "upper",
@@ -2418,6 +2421,8 @@ static Lexed lex(Env *env, bool bol) {
       return try_end_token(env, "then", LThen);
     case 'e':
       return try_end_token(env, "else", LElse);
+    case 'c':
+      return try_end_token(env, "catch", LCatch);
     case 'd':
       return try_end_token(env, "deriving", LDeriving);
     case 'm':
@@ -2738,7 +2743,8 @@ static Symbol process_token_safe(Env *env, Lexed next) {
       return end_layout_in(env);
     case LThen:
     case LElse:
-      return end_layout(env, "then/else");
+    case LCatch:
+      return end_layout(env, "then/else/catch");
     case LDeriving:
       return end_layout_deriving(env);
     case LBar:
@@ -2959,6 +2965,7 @@ static void newline_lookahead(Env *env, Newline *newline) {
           // Allowing layout semicolons costs 100kB.
           case LThen:
           case LElse:
+          case LCatch:
           case LSemi:
             newline->no_semi = true;
             return;

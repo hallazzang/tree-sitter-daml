@@ -3420,44 +3420,30 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_exp_statement"
-              },
-              "named": true,
-              "value": "exp"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "generator"
-              },
-              "named": true,
-              "value": "bind"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "let"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "rec"
-            }
-          ]
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_exp_statement"
+          },
+          "named": true,
+          "value": "exp"
         },
         {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_stmt_try"
+            "name": "generator"
           },
           "named": true,
-          "value": "try"
+          "value": "bind"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "let"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "rec"
         }
       ]
     },
@@ -14959,57 +14945,20 @@
           "value": "catch"
         },
         {
-          "type": "FIELD",
-          "name": "alternatives",
-          "content": {
-            "type": "SYMBOL",
-            "name": "alternatives"
-          }
-        }
-      ]
-    },
-    "_stmt_try": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "try"
-        },
-        {
-          "type": "FIELD",
-          "name": "body",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_exp"
-          }
-        },
-        {
           "type": "CHOICE",
           "members": [
             {
-              "type": "REPEAT1",
+              "type": "FIELD",
+              "name": "alternatives",
               "content": {
-                "type": "STRING",
-                "value": ";"
+                "type": "SYMBOL",
+                "name": "alternatives"
               }
             },
             {
-              "type": "SYMBOL",
-              "name": "_cond_layout_semicolon"
+              "type": "BLANK"
             }
           ]
-        },
-        {
-          "type": "STRING",
-          "value": "catch"
-        },
-        {
-          "type": "FIELD",
-          "name": "alternatives",
-          "content": {
-            "type": "SYMBOL",
-            "name": "alternatives"
-          }
         }
       ]
     }
